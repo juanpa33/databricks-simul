@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Lakehouse Academy - Interactive Learning Simulator</title>
+    <meta name="description" content="Interactive simulator to learn the Databricks platform: Delta Lake, Medallion Architecture, Unity Catalog, Genie AI, and DBU cost calculation.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="cloud-azure">
+    <!-- Background Glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <svg class="logo-svg" viewBox="0 0 100 100" width="38" height="38">
+                    <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="currentColor" stroke-width="6"/>
+                    <polygon points="50,22 75,37 75,63 50,78 25,63 25,37" fill="currentColor" opacity="0.8"/>
+                    <line x1="50" y1="10" x2="50" y2="90" stroke="currentColor" stroke-width="3"/>
+                    <line x1="15" y1="30" x2="85" y2="70" stroke="currentColor" stroke-width="3"/>
+                    <line x1="15" y1="70" x2="85" y2="30" stroke="currentColor" stroke-width="3"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>DATABRICKS</h1>
+                    <span>LAKEHOUSE ACADEMY</span>
+                </div>
+            </div>
+
+            <!-- Cloud Provider Selector -->
+            <div class="cloud-selector">
+                <span class="selector-label">Simulation Cloud:</span>
+                <div class="cloud-buttons">
+                    <button class="cloud-btn active" id="btn-azure" onclick="setCloud('azure')">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2L2 22h9.5L12 20l.5 2H22L12 2zm0 4.5l6.5 13h-13L12 6.5z"/></svg>
+                        Azure
+                    </button>
+                    <button class="cloud-btn" id="btn-aws" onclick="setCloud('aws')">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        AWS
+                    </button>
+                    <button class="cloud-btn" id="btn-gcp" onclick="setCloud('gcp')">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.24 10.285V13.4h6.86c-.277 1.56-1.602 4.585-6.86 4.585-4.54 0-8.24-3.76-8.24-8.4s3.7-8.4 8.24-8.4c2.58 0 4.307 1.095 5.298 2.045l2.465-2.37C18.57 1.21 15.69 0 12.24 0 5.58 0 0 5.37 0 12s5.58 12 12.24 12c6.96 0 11.57-4.89 11.57-11.79 0-.795-.085-1.4-.19-1.925H12.24z"/></svg>
+                        GCP
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="app-nav">
+            <button class="nav-tab active" data-tab="tab-lakehouse" id="nav-lakehouse">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Lakehouse
+            </button>
+            <button class="nav-tab" data-tab="tab-delta" id="nav-delta">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Delta Lake & Medallion
+            </button>
+            <button class="nav-tab" data-tab="tab-unity" id="nav-unity">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Unity Catalog (Governance)
+            </button>
+            <button class="nav-tab" data-tab="tab-genie" id="nav-genie">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Genie AI & Notebooks
+            </button>
+            <button class="nav-tab" data-tab="tab-dbu" id="nav-dbu">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                DBU Calculator (Costs)
+            </button>
+            <button class="nav-tab" data-tab="tab-community" id="nav-community">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                Community Sandbox
+            </button>
+            <button class="nav-tab" data-tab="tab-enterprise" id="nav-enterprise">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z M9 9h6v6H9z M3 9h6 M15 9h6 M9 3v6 M9 15v6"/></svg>
+                Enterprise Strategy
+            </button>
+        </nav>
+
+        <!-- MAIN CONTENT PANEL -->
+        <main class="app-main-content">
+
+            <!-- TAB 1: LAKEHOUSE CONCEPT -->
+            <section id="tab-lakehouse" class="tab-panel active">
+                <div class="panel-header">
+                    <h2>Unified Lakehouse Platform</h2>
+                    <p>The perfect blend between the flexibility and cost-efficiency of a Data Lake and the reliability and structure of a traditional Data Warehouse.</p>
+                </div>
+                
+                <div class="lakehouse-grid">
+                    <!-- Explain Cards -->
+                    <div class="explain-card glass-panel">
+                        <div class="card-icon font-gradient-orange">
+                            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                        </div>
+                        <h3>Why Databricks?</h3>
+                        <p>Traditionally, organization architectures were split: they maintained a <strong>Data Lake</strong> (to store raw files at low cost) and a <strong>Data Warehouse</strong> (for fast business analyst queries). Constantly moving data between these two distinct platforms created silos, synchronization latency, and high maintenance costs.</p>
+                        <p>The <strong>Databricks Lakehouse</strong> solves this by unifying all workloads under a high-performance open-source storage format (Delta Lake), eliminating data copies and enabling AI directly on top of your primary raw data store.</p>
+                    </div>
+
+                    <!-- Interactive Stack Diagram -->
+                    <div class="stack-simulator glass-panel">
+                        <h3>Databricks Lakehouse Architecture Stack</h3>
+                        <p class="instruction-text">Click on each architecture block to explore its fundamental role:</p>
+                        
+                        <div class="stack-layers">
+                            <div class="stack-layer layer-ai" onclick="selectStackLayer('ai')">
+                                <div class="layer-title">Artificial Intelligence & BI (Genie, AI/BI, MLflow)</div>
+                            </div>
+                            <div class="stack-layer layer-governance" onclick="selectStackLayer('governance')">
+                                <div class="layer-title">Unified Governance (Unity Catalog)</div>
+                            </div>
+                            <div class="stack-layer layer-engine" onclick="selectStackLayer('engine')">
+                                <div class="layer-title">Distributed Compute Engine (Apache Spark / Serverless)</div>
+                            </div>
+                            <div class="stack-layer layer-storage" onclick="selectStackLayer('storage')">
+                                <div class="layer-title">Storage & Reliability (Delta Lake)</div>
+                            </div>
+                            <div class="stack-layer layer-cloud" onclick="selectStackLayer('cloud')">
+                                <div class="layer-title">Cloud Storage Object Layer (Azure ADLS / AWS S3 / Google Cloud Storage)</div>
+                            </div>
+                        </div>
+
+                        <!-- Info Display Area for Stack Layer -->
+                        <div id="stack-info-box" class="stack-info-box active-pulse">
+                            <h4>Selected Layer</h4>
+                            <p>Click on any of the blocks above to see detailed technical info, explore its open-source components, and understand its impact on the data pipeline.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multicloud PaaS highlight -->
+                <div class="paas-highlight-section glass-panel">
+                    <div class="paas-badge">Managed PaaS</div>
+                    <h3>Multi-Cloud & Native Cloud Integrations</h3>
+                    <p>Databricks is deployed directly in your virtual private cloud as a managed platform-as-a-service (PaaS). You do not need to configure virtual machines from scratch or manage complex Linux updates manually. It integrates natively with AWS (S3 and IAM), Azure (ADLS and Entra ID), and GCP (GCS and Cloud IAM) to keep security consistent across all clouds.</p>
+                    <div class="paas-logo-container">
+                        <div class="paas-cloud-logo azure-logo">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2L2 22h9.5L12 20l.5 2H22L12 2z"/></svg> <span>Microsoft Azure</span>
+                        </div>
+                        <div class="paas-cloud-logo aws-logo">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg> <span>Amazon Web Services</span>
+                        </div>
+                        <div class="paas-cloud-logo gcp-logo">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg> <span>Google Cloud Platform</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: DELTA LAKE & MEDALLION -->
+            <section id="tab-delta" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Delta Lake & Medallion Architecture</h2>
+                    <p>Delta Lake adds ACID transactions, schema enforcement, metadata handling, and transaction history ("Time Travel") on top of raw Parquet files in the cloud.</p>
+                </div>
+
+                <div class="delta-workspace-grid">
+                    <!-- Left: Control Panel -->
+                    <div class="delta-controls glass-panel">
+                        <h3>Pipeline Simulator</h3>
+                        <p class="instruction-text">Control the data ingestion. Ingest raw log streams, clean them, and aggregate them through the stages of the Medallion Architecture.</p>
+                        
+                        <div class="control-actions">
+                            <div class="action-group">
+                                <label>1. Ingest Raw Data (Bronze Phase)</label>
+                                <button class="btn btn-primary btn-block" onclick="generateBronzeData()">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                                    Ingest Raw Logs (JSON)
+                                </button>
+                            </div>
+
+                            <div class="action-group">
+                                <label>2. Clean and Validate (Silver Phase)</label>
+                                <button class="btn btn-secondary btn-block" onclick="runSilverETL()" id="btn-run-silver" disabled>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                    Validate Schema & Filter Nulls
+                                </button>
+                            </div>
+
+                            <div class="action-group">
+                                <label>3. Aggregate & Calculate KPI (Gold Phase)</label>
+                                <button class="btn btn-gold btn-block" onclick="runGoldETL()" id="btn-run-gold" disabled>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                                    Aggregate Sales by Product
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr class="separator">
+
+                        <!-- ACID and Time Travel -->
+                        <h3>Auditing & Time Travel</h3>
+                        <p class="instruction-text">Delta Lake maintains an immutable transaction log. Slide to travel back in time and view past snapshots of the data:</p>
+                        
+                        <div class="time-travel-widget">
+                            <div class="slider-container">
+                                <span class="version-label">Active Snapshot Version: <strong id="current-version-num">v2</strong></span>
+                                <input type="range" id="time-travel-slider" min="0" max="2" value="2" step="1" oninput="changeDeltaVersion(this.value)">
+                                <div class="slider-marks">
+                                    <span>v0 (Empty)</span>
+                                    <span>v1 (Ingested)</span>
+                                    <span>v2 (Cleaned & Agg)</span>
+                                </div>
+                            </div>
+                            <div class="acid-card" id="acid-log-display">
+                                <strong>Transaction History (Delta Transaction Log):</strong>
+                                <ul id="delta-transaction-list">
+                                    <li>v0: CREATE TABLE - Schema metadata initialized.</li>
+                                    <li>v1: INSERT INTO - Loaded 5 raw records from raw JSON.</li>
+                                    <li>v2: OPTIMIZE & UPDATE - Handled nulls, validated format, and built aggregation view.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Visual Medallion Flow -->
+                    <div class="medallion-visualizer glass-panel">
+                        <h3>Real-time Medallion Layer Flow</h3>
+                        
+                        <!-- Capa Bronce -->
+                        <div class="medallion-stage stage-bronze">
+                            <div class="stage-header">
+                                <span class="medallion-badge badge-bronze">Bronze Layer</span>
+                                <span class="stage-desc">Raw Ingestion, Full History (JSON/CSV File Dump)</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Client_ID</th>
+                                            <th>Product</th>
+                                            <th>Gross_Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-bronze-body">
+                                        <tr><td colspan="5" class="empty-row">No data in Bronze. Click "Ingest Raw Logs" to populate.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Capa Plata -->
+                        <div class="medallion-stage stage-silver">
+                            <div class="stage-header">
+                                <span class="medallion-badge badge-silver">Silver Layer</span>
+                                <span class="stage-desc">Cleaned, Transformed, Filtered, and Enriched</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>UTC_Date</th>
+                                            <th>Client_ID</th>
+                                            <th>Product</th>
+                                            <th>Net_Amount</th>
+                                            <th>Validated_Cash</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-silver-body">
+                                        <tr><td colspan="5" class="empty-row">Awaiting cleanup step (Run Silver ETL).</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Capa Oro -->
+                        <div class="medallion-stage stage-gold">
+                            <div class="stage-header">
+                                <span class="medallion-badge badge-gold">Gold Layer</span>
+                                <span class="stage-desc">Aggregated Datasets for Analytics (BI Reports / ML Input)</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Total_Sales ($)</th>
+                                            <th>Total_Transactions</th>
+                                            <th>Average_Price ($)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-gold-body">
+                                        <tr><td colspan="4" class="empty-row">Awaiting aggregations (Run Gold ETL).</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: UNITY CATALOG -->
+            <section id="tab-unity" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Governance with Unity Catalog</h2>
+                    <p>Centralize access control, column-level security policies, and trace data lineages from a single pane of glass.</p>
+                </div>
+
+                <div class="unity-grid">
+                    <!-- Left: Permissions Simulator -->
+                    <div class="unity-permissions glass-panel">
+                        <h3>Access Control Simulator (Securables)</h3>
+                        <p class="instruction-text">In Unity Catalog, you govern assets declaratively with ANSI SQL. Change active privileges and observe how the dynamic table responds:</p>
+
+                        <div class="privilege-selectors">
+                            <div class="privilege-row">
+                                <span class="role-badge engineer">Data_Engineer</span>
+                                <div class="privilege-switches">
+                                    <button class="toggle-btn active" id="pe-select" onclick="togglePrivilege('engineer', 'select')">SELECT: ON</button>
+                                    <button class="toggle-btn active" id="pe-modify" onclick="togglePrivilege('engineer', 'modify')">MODIFY: ON</button>
+                                    <button class="toggle-btn active" id="pe-owner" onclick="togglePrivilege('engineer', 'owner')">OWNER: ON</button>
+                                </div>
+                            </div>
+                            <div class="privilege-row">
+                                <span class="role-badge analyst">BI_Analyst</span>
+                                <div class="privilege-switches">
+                                    <button class="toggle-btn active" id="pa-select" onclick="togglePrivilege('analyst', 'select')">SELECT: ON</button>
+                                    <button class="toggle-btn" id="pa-modify" onclick="togglePrivilege('analyst', 'modify')">MODIFY: OFF</button>
+                                    <button class="toggle-btn" id="pa-owner" onclick="togglePrivilege('analyst', 'owner')">OWNER: OFF</button>
+                                </div>
+                            </div>
+                            <div class="privilege-row">
+                                <span class="role-badge scientist">Data_Scientist</span>
+                                <div class="privilege-switches">
+                                    <button class="toggle-btn active" id="ps-select" onclick="togglePrivilege('scientist', 'select')">SELECT: ON</button>
+                                    <button class="toggle-btn" id="ps-modify" onclick="togglePrivilege('scientist', 'modify')">MODIFY: OFF</button>
+                                    <button class="toggle-btn" id="ps-owner" onclick="togglePrivilege('scientist', 'owner')">OWNER: OFF</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="permissions-query-box">
+                            <strong>SQL DDL Command Generated by Unity Catalog:</strong>
+                            <pre class="code-block"><code id="unity-sql-preview">GRANT SELECT, MODIFY ON TABLE main.sales.silver_layer TO `Data_Engineer`;</code></pre>
+                        </div>
+
+                        <!-- Data Masking Feature -->
+                        <div class="data-masking-feature">
+                            <h3>Dynamic Column Masking</h3>
+                            <p class="instruction-text">Unity Catalog can mask or hide personally identifiable information (PII) on the fly, depending on who runs the query.</p>
+                            <div class="masking-demo">
+                                <div class="masked-column-view">
+                                    <span>Column <strong>Client_Email</strong> viewed by BI_Analyst:</span>
+                                    <div class="masked-value" id="masked-email">a****@company.com</div>
+                                </div>
+                                <div class="masked-column-view">
+                                    <span>Column <strong>Client_Email</strong> viewed by Data_Engineer:</span>
+                                    <div class="masked-value unmasked" id="unmasked-email">admin.jose@company.com</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Data Lineage Visualizer -->
+                    <div class="unity-lineage glass-panel">
+                        <h3>End-to-End Data Lineage Graph</h3>
+                        <p class="instruction-text">Unity Catalog tracks how data flows from storage files down to machine learning and dashboards. Click on a node to trace its upstream/downstream path:</p>
+
+                        <div class="lineage-svg-container">
+                            <svg viewBox="0 0 600 400" width="100%" height="100%" class="lineage-svg">
+                                <defs>
+                                    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 2 L 10 5 L 0 8 z" fill="var(--acento-nube, #00D2FF)" />
+                                    </marker>
+                                </defs>
+                                
+                                <!-- Connection Lines -->
+                                <path id="line-src-bronze" d="M 100 200 L 200 200" stroke="#4a5568" stroke-width="3" fill="none" marker-end="url(#arrow)" />
+                                <path id="line-bronze-silver" d="M 280 200 L 350 200" stroke="#4a5568" stroke-width="3" fill="none" marker-end="url(#arrow)" />
+                                <path id="line-silver-gold" d="M 430 200 L 500 200" stroke="#4a5568" stroke-width="3" fill="none" marker-end="url(#arrow)" />
+                                
+                                <path id="line-gold-bi" d="M 540 180 Q 560 120 500 100" stroke="#4a5568" stroke-width="3" fill="none" marker-end="url(#arrow)" />
+                                <path id="line-gold-ml" d="M 540 220 Q 560 280 500 300" stroke="#4a5568" stroke-width="3" fill="none" marker-end="url(#arrow)" />
+
+                                <!-- Nodes -->
+                                <!-- Source Node -->
+                                <g class="lineage-node" id="node-source" onclick="highlightLineage('source')">
+                                    <rect x="20" y="160" width="80" height="80" rx="10" fill="#1a202c" stroke="#4a5568" stroke-width="2"/>
+                                    <text x="60" y="205" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Cloud Files</text>
+                                    <text x="60" y="225" fill="#a0aec0" font-size="10" text-anchor="middle">S3 / ADLS</text>
+                                </g>
+
+                                <!-- Bronze Node -->
+                                <g class="lineage-node" id="node-bronze" onclick="highlightLineage('bronze')">
+                                    <rect x="200" y="160" width="80" height="80" rx="10" fill="#1a202c" stroke="#CD7F32" stroke-width="2"/>
+                                    <text x="240" y="205" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Bronze</text>
+                                    <text x="240" y="225" fill="#CD7F32" font-size="10" text-anchor="middle">Delta Table</text>
+                                </g>
+
+                                <!-- Silver Node -->
+                                <g class="lineage-node" id="node-silver" onclick="highlightLineage('silver')">
+                                    <rect x="350" y="160" width="80" height="80" rx="10" fill="#1a202c" stroke="#C0C0C0" stroke-width="2"/>
+                                    <text x="390" y="205" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Silver</text>
+                                    <text x="390" y="225" fill="#C0C0C0" font-size="10" text-anchor="middle">Delta Table</text>
+                                </g>
+
+                                <!-- Gold Node -->
+                                <g class="lineage-node" id="node-gold" onclick="highlightLineage('gold')">
+                                    <rect x="500" y="160" width="80" height="80" rx="10" fill="#1a202c" stroke="#FFD700" stroke-width="2"/>
+                                    <text x="540" y="205" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Gold</text>
+                                    <text x="540" y="225" fill="#FFD700" font-size="10" text-anchor="middle">Delta Table</text>
+                                </g>
+
+                                <!-- BI Node -->
+                                <g class="lineage-node" id="node-bi" onclick="highlightLineage('bi')">
+                                    <rect x="420" y="60" width="80" height="80" rx="10" fill="#1a202c" stroke="#9D4EDD" stroke-width="2"/>
+                                    <text x="460" y="105" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">AI/BI</text>
+                                    <text x="460" y="125" fill="#9D4EDD" font-size="10" text-anchor="middle">Dashboard</text>
+                                </g>
+
+                                <!-- ML Node -->
+                                <g class="lineage-node" id="node-ml" onclick="highlightLineage('ml')">
+                                    <rect x="420" y="260" width="80" height="80" rx="10" fill="#1a202c" stroke="#00D2FF" stroke-width="2"/>
+                                    <text x="460" y="305" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">MLflow</text>
+                                    <text x="460" y="325" fill="#00D2FF" font-size="10" text-anchor="middle">ML Model</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="lineage-details" id="lineage-details-box">
+                            <strong>Node Details:</strong> Select a lineage node to inspect its description, path dependencies, and access permissions.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: GENIE AI & NOTEBOOKS -->
+            <section id="tab-genie" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Genie AI, Notebooks, and Copilots</h2>
+                    <p>Interact with data through interactive code notebooks assisted by AI, or directly ask questions in plain English.</p>
+                </div>
+
+                <div class="genie-notebook-grid">
+                    <!-- Left: Databricks Notebook Simulator -->
+                    <div class="notebook-simulator glass-panel">
+                        <div class="notebook-bar">
+                            <span class="nb-title">💻 notebooks/spark_sales_kpi.ipynb</span>
+                            <div class="nb-actions">
+                                <button class="btn btn-sm btn-secondary" onclick="askAssistant()">
+                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    Ask Assistant
+                                </button>
+                                <button class="btn btn-sm btn-primary" onclick="runNotebookCell()" id="btn-run-nb">
+                                    ⚡ Run Cell
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Notebook Cell -->
+                        <div class="notebook-cell">
+                            <div class="cell-input">
+                                <div class="cell-number">Cmd [1]</div>
+                                <div class="cell-code">
+                                    <textarea id="notebook-code-area" spellcheck="false">%sql
+-- Read from Silver table, calculate KPI metric, and load to Gold table
+CREATE OR REPLACE TABLE main.sales.gold_layer AS
+SELECT 
+    Product,
+    SUM(Net_Amount) AS Total_Sales,
+    COUNT(*) AS Total_Transactions,
+    ROUND(AVG(Net_Amount), 2) AS Average_Price
+FROM main.sales.silver_layer
+GROUP BY Product;</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Cell Output -->
+                            <div class="cell-output" id="notebook-output">
+                                <div class="output-header">Cell Output:</div>
+                                <div class="output-content text-muted">
+                                    Press "Run Cell" to submit this Spark SQL job to the virtual cluster nodes.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Spark Distribution Animation -->
+                        <div class="spark-cluster-animation" id="spark-anim-box">
+                            <div class="cluster-title">Distributed Spark Compute Engine Simulator</div>
+                            <div class="nodes-container">
+                                <div class="spark-node driver">
+                                    <div class="node-icon">🖥️</div>
+                                    <span>Driver (Coordinator)</span>
+                                </div>
+                                <div class="spark-lines">
+                                    <svg viewBox="0 0 300 100" width="100%" height="100%">
+                                        <line x1="50" y1="50" x2="150" y2="20" stroke="#4a5568" stroke-dasharray="5 5" id="line-d-w1"/>
+                                        <line x1="50" y1="50" x2="150" y2="50" stroke="#4a5568" stroke-dasharray="5 5" id="line-d-w2"/>
+                                        <line x1="50" y1="50" x2="150" y2="80" stroke="#4a5568" stroke-dasharray="5 5" id="line-d-w3"/>
+                                    </svg>
+                                </div>
+                                <div class="worker-nodes">
+                                    <div class="spark-node worker" id="worker-1">
+                                        <div class="node-icon">⚙️</div>
+                                        <span>Worker Node 1</span>
+                                        <div class="part-badge" id="part-1">Partition 1</div>
+                                    </div>
+                                    <div class="spark-node worker" id="worker-2">
+                                        <div class="node-icon">⚙️</div>
+                                        <span>Worker Node 2</span>
+                                        <div class="part-badge" id="part-2">Partition 2</div>
+                                    </div>
+                                    <div class="spark-node worker" id="worker-3">
+                                        <div class="node-icon">⚙️</div>
+                                        <span>Worker Node 3</span>
+                                        <div class="part-badge" id="part-3">Partition 3</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Databricks Genie Assistant -->
+                    <div class="genie-chat-panel glass-panel">
+                        <div class="genie-header">
+                            <div class="genie-avatar">🧞</div>
+                            <div class="genie-title">
+                                <h3>Databricks Genie</h3>
+                                <span>AI/BI Conversational Agent</span>
+                            </div>
+                        </div>
+
+                        <div class="genie-chat-messages" id="genie-chat-history">
+                            <div class="chat-bubble assistant">
+                                Hello! I'm your Unity Catalog Genie agent. I have metadata context for your tables in the <strong>main.sales</strong> schema.
+                                <br><br>
+                                Ask me anything about your datasets in plain English. I'll write the SQL and build charts on the fly!
+                            </div>
+                        </div>
+
+                        <!-- Predefined questions for ease of use -->
+                        <div class="genie-suggestions">
+                            <span class="sugg-title">Suggested questions:</span>
+                            <div class="sugg-buttons">
+                                <button class="sugg-btn" onclick="sendGeniePreset(1)">What are the total sales by product in Gold?</button>
+                                <button class="sugg-btn" onclick="sendGeniePreset(2)">Which records were rejected or corrected in Silver?</button>
+                                <button class="sugg-btn" onclick="sendGeniePreset(3)">Compare Laptop vs Headphone sales</button>
+                            </div>
+                        </div>
+
+                        <div class="genie-chat-input-area">
+                            <input type="text" id="genie-text-input" placeholder="Ask a question about your data (e.g., Total sales...)" onkeydown="if(event.key === 'Enter') sendGenieCustomMessage()">
+                            <button class="btn btn-primary" onclick="sendGenieCustomMessage()">
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: DBU COST CALCULATOR -->
+            <section id="tab-dbu" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Databricks Units (DBU) & Cost Calculator</h2>
+                    <p>Databricks pricing is billed per second of actual compute execution measured in DBUs. Run your estimation below.</p>
+                </div>
+
+                <div class="dbu-calculator-grid">
+                    <!-- Config Controls -->
+                    <div class="dbu-inputs glass-panel">
+                        <h3>Cluster Configuration</h3>
+                        
+                        <!-- Workload Type -->
+                        <div class="calc-group">
+                            <label class="calc-label">Workload Type</label>
+                            <select id="dbu-workload-select" class="select-custom" onchange="calculateDBUs()">
+                                <option value="jobs" selected>Data Engineering / Jobs Compute (Low cost, automated workflows)</option>
+                                <option value="allpurpose">Data Science & Analytics / All-Purpose (Interactive notebooks)</option>
+                                <option value="sqlserverless">Serverless SQL Warehouse (Auto-stopping fast BI endpoint)</option>
+                            </select>
+                        </div>
+
+                        <!-- Serverless Toggle (only if applicable) -->
+                        <div class="calc-group" id="serverless-toggle-group">
+                            <div class="toggle-container">
+                                <span>Serverless Compute</span>
+                                <input type="checkbox" id="dbu-serverless-chk" class="switch-checkbox" checked onchange="toggleServerlessOptions(); calculateDBUs();">
+                                <label for="dbu-serverless-chk" class="switch-label"></label>
+                            </div>
+                            <p class="input-explanation">Serverless compute handles all virtual machines automatically and only bills for the exact seconds a query executes.</p>
+                        </div>
+
+                        <!-- Number of workers -->
+                        <div class="calc-group">
+                            <div class="slider-header">
+                                <span class="calc-label">Worker Nodes</span>
+                                <span class="slider-val" id="dbu-workers-val">4</span>
+                            </div>
+                            <input type="range" id="dbu-workers-slider" min="1" max="64" value="4" oninput="document.getElementById('dbu-workers-val').innerText = this.value; calculateDBUs();">
+                        </div>
+
+                        <!-- Instance Size -->
+                        <div class="calc-group">
+                            <label class="calc-label">Virtual Machine Size</label>
+                            <div class="radio-cards">
+                                <label class="radio-card active" onclick="setInstanceSize('small', this)">
+                                    <input type="radio" name="instance-size" value="small" checked style="display:none;">
+                                    <strong>Standard (4 vCPUs, 16 GB RAM)</strong>
+                                    <span>0.75 DBU/hour/node</span>
+                                </label>
+                                <label class="radio-card" onclick="setInstanceSize('medium', this)">
+                                    <input type="radio" name="instance-size" value="medium" style="display:none;">
+                                    <strong>Optimized (8 vCPUs, 32 GB RAM)</strong>
+                                    <span>1.50 DBU/hour/node</span>
+                                </label>
+                                <label class="radio-card" onclick="setInstanceSize('large', this)">
+                                    <input type="radio" name="instance-size" value="large" style="display:none;">
+                                    <strong>High Compute (16 vCPUs, 64 GB RAM)</strong>
+                                    <span>3.00 DBU/hour/node</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Hours -->
+                        <div class="calc-group">
+                            <div class="slider-header">
+                                <span class="calc-label">Cluster Active Hours / Month</span>
+                                <span class="slider-val" id="dbu-hours-val">120</span>
+                            </div>
+                            <input type="range" id="dbu-hours-slider" min="10" max="730" value="120" oninput="document.getElementById('dbu-hours-val').innerText = this.value; calculateDBUs();">
+                            <p class="input-explanation">Tip: Interactive clusters can be set to auto-terminate after 10-15 minutes of inactivity, reducing billed hours drastically.</p>
+                        </div>
+                    </div>
+
+                    <!-- Output Results -->
+                    <div class="dbu-outputs glass-panel">
+                        <h3>Estimated Monthly Cost Breakdown</h3>
+                        
+                        <div class="metrics-grid">
+                            <!-- DBU Metric Card -->
+                            <div class="metric-card">
+                                <span class="card-label">Estimated DBUs / Hour</span>
+                                <div class="metric-value font-gradient-orange" id="res-dbu-per-hour">3.00</div>
+                                <span class="metric-sub">Databricks Units per hour of runtime</span>
+                            </div>
+                            
+                            <!-- Monthly DBUs -->
+                            <div class="metric-card">
+                                <span class="card-label">Total DBUs / Month</span>
+                                <div class="metric-value" id="res-dbu-per-month">360</div>
+                                <span class="metric-sub">Billed compute volume unit</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Bill Breakdown -->
+                        <div class="billing-breakdown">
+                            <h4>Estimated Monthly Invoice (<span id="billing-cloud-name">Azure</span>)</h4>
+                            <div class="bill-row">
+                                <span>Databricks software license fee (per DBU consumed):</span>
+                                <strong id="bill-databricks-cost">$720.00 USD</strong>
+                            </div>
+                            <div class="bill-row">
+                                <span>Cloud infrastructure fee (Virtual machine compute):</span>
+                                <strong id="bill-cloud-cost">$240.00 USD</strong>
+                            </div>
+                            <div class="bill-row total-row">
+                                <span>Total Billed Estimate:</span>
+                                <strong id="bill-total-cost">$960.00 USD</strong>
+                            </div>
+                        </div>
+
+                        <!-- Optimization Tip -->
+                        <div class="optimization-card">
+                            <div class="opt-badge">Optimization Strategy</div>
+                            <h4>🔥 Auto-scaling & Serverless Efficiency</h4>
+                            <p>With traditional VM clusters, you pay for maximum capacity even when the nodes are idle or doing basic IO operations. Databricks **auto-scaling** and **Serverless compute** dynamically scale nodes up/down instantly or shut down endpoints when not in use, cutting monthly bills by up to **45%**.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: COMMUNITY SANDBOX -->
+            <section id="tab-community" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Community Edition Sandbox Challenge</h2>
+                    <p>Learn Databricks for free! Launch a single-node sandbox cluster to write notebooks and test Spark queries.</p>
+                </div>
+
+                <div class="community-grid">
+                    <!-- Challenge Description -->
+                    <div class="sandbox-info glass-panel">
+                        <h3>What is Databricks Community Edition?</h3>
+                        <p>It's a free learning environment built for developers and students. Note the differences compared to paid cloud layers:</p>
+                        <ul>
+                            <li>You receive 1 Node (Driver and Worker combined on a single 15GB virtual machine).</li>
+                            <li>Auto-scaling, production workflows, and advanced governance (Unity Catalog) are restricted.</li>
+                            <li>Ideal for practicing PySpark syntax, Delta Lake commands, and creating initial analytic visualizations.</li>
+                        </ul>
+                        
+                        <div class="challenge-box">
+                            <h4>🎮 Live Lab Challenge: Run your first job!</h4>
+                            <p>Complete the 3 sequential steps on the right side console to spin up your clúster node and run a local Spark dataset query.</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Challenge Dashboard -->
+                    <div class="sandbox-challenge glass-panel">
+                        <h3>Community Edition Console</h3>
+                        
+                        <div class="challenge-steps">
+                            <!-- Step 1 -->
+                            <div class="step-card active" id="sc-step-1">
+                                <div class="step-num">1</div>
+                                <div class="step-content">
+                                    <h4>Create Single-Node Cluster</h4>
+                                    <p>Provision the free single-node virtual instance.</p>
+                                    <button class="btn btn-sm btn-primary" onclick="runSandboxStep(1)" id="btn-sb-1">Launch Cluster (15 GB RAM)</button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div class="step-card disabled" id="sc-step-2">
+                                <div class="step-num">2</div>
+                                <div class="step-content">
+                                    <h4>Attach Workspace Notebook</h4>
+                                    <p>Bind your notebook code files to the active node context.</p>
+                                    <button class="btn btn-sm btn-primary" onclick="runSandboxStep(2)" id="btn-sb-2" disabled>Attach Notebook</button>
+                                </div>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div class="step-card disabled" id="sc-step-3">
+                                <div class="step-num">3</div>
+                                <div class="step-content">
+                                    <h4>Run Local Spark Query</h4>
+                                    <p>Process a fast aggregation task on the local partition.</p>
+                                    <button class="btn btn-sm btn-primary" onclick="runSandboxStep(3)" id="btn-sb-3" disabled>Execute Query</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Display -->
+                        <div class="sandbox-progress-console" id="sb-console-box">
+                            <span class="console-title">Console Log:</span>
+                            <pre id="sb-console-log">Awaiting Step 1 execution...</pre>
+                            <div class="progress-bar-container" style="display: none;" id="sb-progress-bar-wrap">
+                                <div class="progress-bar-fill" id="sb-progress-bar-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+            <!-- TAB 7: ENTERPRISE STRATEGY -->
+            <section id="tab-enterprise" class="tab-panel">
+                <div class="panel-header">
+                    <h2>Databricks for Strategic Decision-Making</h2>
+                    <p>The Enterprise Data Engine — evaluating Databricks from a business and executive leadership perspective.</p>
+                </div>
+
+                <!-- Animated KPI Banner -->
+                <div class="enterprise-kpi-banner glass-panel">
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpi-silos">0</div>
+                        <div class="kpi-label">Data Silos Eliminated</div>
+                    </div>
+                    <div class="kpi-divider"></div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpi-faster">0<span>x</span></div>
+                        <div class="kpi-label">Faster Time-to-Insight</div>
+                    </div>
+                    <div class="kpi-divider"></div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpi-cost">0<span>%</span></div>
+                        <div class="kpi-label">Avg. Cost Reduction</div>
+                    </div>
+                    <div class="kpi-divider"></div>
+                    <div class="kpi-item">
+                        <div class="kpi-value" id="kpi-clouds">0</div>
+                        <div class="kpi-label">Cloud Providers Supported</div>
+                    </div>
+                </div>
+
+                <!-- Strategic Focus Panel -->
+                <div class="enterprise-focus glass-panel">
+                    <div class="focus-badge">Strategic Focus</div>
+                    <h3>What Enterprise Buyers Should Look For</h3>
+                    <p>When evaluating a data platform for strategic advantage, enterprise buyers should look for solutions that <strong>break down data silos</strong>, <strong>accelerate time-to-market for insights</strong>, and <strong>optimize operational costs</strong>. The ideal platform must provide robust data governance, ensure strict compliance, and empower business leaders to make data-driven decisions without relying entirely on technical bottlenecks.</p>
+                    <div class="focus-checklist">
+                        <div class="check-item"><span class="check-icon">✓</span> Unified data platform eliminating warehouse/lake duplication</div>
+                        <div class="check-item"><span class="check-icon">✓</span> Self-service BI accessible to non-technical executives</div>
+                        <div class="check-item"><span class="check-icon">✓</span> Pay-per-use billing with zero idle infrastructure cost</div>
+                        <div class="check-item"><span class="check-icon">✓</span> Open-source foundation preventing vendor lock-in</div>
+                        <div class="check-item"><span class="check-icon">✓</span> Enterprise-grade governance meeting compliance standards</div>
+                    </div>
+                </div>
+
+                <!-- 5 Key Benefit Cards (expandable) -->
+                <div class="enterprise-benefits-header">
+                    <h3>Key Benefits & Value Proposition</h3>
+                    <p class="instruction-text">Click on each benefit card to expand the full business case and strategic impact analysis.</p>
+                </div>
+
+                <div class="enterprise-benefits-grid">
+
+                    <!-- Card 1: Unified Lakehouse -->
+                    <div class="benefit-card glass-panel" id="bcard-1" onclick="toggleBenefitCard(1)">
+                        <div class="benefit-card-header">
+                            <div class="benefit-icon-wrap" style="background: rgba(255,107,0,0.15); color: var(--db-orange);">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                            </div>
+                            <div class="benefit-card-title">
+                                <h4>Unified Lakehouse Architecture</h4>
+                                <span>Break down data silos across the organization</span>
+                            </div>
+                            <div class="benefit-expand-icon" id="bcard-icon-1">＋</div>
+                        </div>
+                        <div class="benefit-card-body" id="bcard-body-1">
+                            <p>Databricks combines the <strong>massive scalability and flexibility of data lakes</strong> with the <strong>reliability and performance of traditional data warehouses</strong>. This unified approach breaks down organizational silos, enabling data engineers, scientists, and business analysts to collaborate seamlessly on a single source of truth.</p>
+                            <div class="benefit-impact-row">
+                                <div class="impact-stat">
+                                    <strong>Before Databricks</strong>
+                                    <ul>
+                                        <li>Separate Data Lake + Data Warehouse stacks</li>
+                                        <li>Duplicate storage & ETL pipelines</li>
+                                        <li>Days of latency between raw data and BI reports</li>
+                                    </ul>
+                                </div>
+                                <div class="impact-arrow">→</div>
+                                <div class="impact-stat" style="border-color: var(--db-orange);">
+                                    <strong>After Databricks Lakehouse</strong>
+                                    <ul>
+                                        <li>Single unified platform for all personas</li>
+                                        <li>One copy of data, governed centrally</li>
+                                        <li>Real-time streaming and BI on the same data</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Cost Optimization -->
+                    <div class="benefit-card glass-panel" id="bcard-2" onclick="toggleBenefitCard(2)">
+                        <div class="benefit-card-header">
+                            <div class="benefit-icon-wrap" style="background: rgba(52,168,83,0.15); color: #34a853;">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                            <div class="benefit-card-title">
+                                <h4>Cost Optimization & Serverless Scaling</h4>
+                                <span>Pay only for what you consume, eliminate idle waste</span>
+                            </div>
+                            <div class="benefit-expand-icon" id="bcard-icon-2">＋</div>
+                        </div>
+                        <div class="benefit-card-body" id="bcard-body-2">
+                            <p>The platform operates on a <strong>flexible, pay-as-you-go model</strong> measured in Databricks Units (DBUs). Serverless compute capabilities automatically scale up during peak demand and <strong>suspend when idle</strong>, ensuring you only pay for the resources you actively consume, entirely eliminating heavy upfront investments.</p>
+                            <div class="cost-compare-visual">
+                                <div class="cost-bar-row">
+                                    <span>Traditional On-Prem / Fixed Cloud</span>
+                                    <div class="cost-bar-track">
+                                        <div class="cost-bar-fill" style="width:90%; background: #ef4444;"></div>
+                                    </div>
+                                    <span class="cost-bar-label">High Fixed Cost</span>
+                                </div>
+                                <div class="cost-bar-row">
+                                    <span>Classic Cloud Cluster (Always On)</span>
+                                    <div class="cost-bar-track">
+                                        <div class="cost-bar-fill" style="width:65%; background: #f59e0b;"></div>
+                                    </div>
+                                    <span class="cost-bar-label">Medium-High</span>
+                                </div>
+                                <div class="cost-bar-row">
+                                    <span>Databricks Serverless (Auto-suspend)</span>
+                                    <div class="cost-bar-track">
+                                        <div class="cost-bar-fill" style="width:35%; background: #34a853;"></div>
+                                    </div>
+                                    <span class="cost-bar-label">Up to 45% less</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Multi-Cloud -->
+                    <div class="benefit-card glass-panel" id="bcard-3" onclick="toggleBenefitCard(3)">
+                        <div class="benefit-card-header">
+                            <div class="benefit-icon-wrap" style="background: rgba(0,210,255,0.12); color: var(--acento-nube);">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            </div>
+                            <div class="benefit-card-title">
+                                <h4>Future-Proofing & Multi-Cloud Flexibility</h4>
+                                <span>Avoid vendor lock-in with open-source foundations</span>
+                            </div>
+                            <div class="benefit-expand-icon" id="bcard-icon-3">＋</div>
+                        </div>
+                        <div class="benefit-card-body" id="bcard-body-3">
+                            <p>Built entirely on <strong>open-source standards</strong> like Apache Spark, Delta Lake, and MLflow, Databricks operates seamlessly across AWS, Azure, and Google Cloud. This drastically reduces vendor lock-in and allows the enterprise to leverage the best infrastructure pricing without being tied to a single cloud provider.</p>
+                            <div class="openstandards-grid">
+                                <div class="openstandard-item">
+                                    <div class="os-icon">⚡</div>
+                                    <strong>Apache Spark</strong>
+                                    <span>Open-source distributed engine</span>
+                                </div>
+                                <div class="openstandard-item">
+                                    <div class="os-icon">Δ</div>
+                                    <strong>Delta Lake</strong>
+                                    <span>Open table format + ACID</span>
+                                </div>
+                                <div class="openstandard-item">
+                                    <div class="os-icon">🔬</div>
+                                    <strong>MLflow</strong>
+                                    <span>Open ML lifecycle platform</span>
+                                </div>
+                                <div class="openstandard-item">
+                                    <div class="os-icon">📋</div>
+                                    <strong>Unity Catalog</strong>
+                                    <span>Open governance spec</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Governance -->
+                    <div class="benefit-card glass-panel" id="bcard-4" onclick="toggleBenefitCard(4)">
+                        <div class="benefit-card-header">
+                            <div class="benefit-icon-wrap" style="background: rgba(157,78,221,0.15); color: #9d4edd;">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </div>
+                            <div class="benefit-card-title">
+                                <h4>Enterprise-Grade Governance & Security</h4>
+                                <span>Centralized control, auditing, and compliance at scale</span>
+                            </div>
+                            <div class="benefit-expand-icon" id="bcard-icon-4">＋</div>
+                        </div>
+                        <div class="benefit-card-body" id="bcard-body-4">
+                            <p>Unity Catalog provides <strong>centralized governance</strong>, fine-grained access controls, and <strong>end-to-end data lineage tracking</strong> across all workspaces and clouds. This simplifies auditing, ensures compliance with GDPR, HIPAA, and SOC 2, and securely democratizes data access across the organization.</p>
+                            <div class="compliance-badges">
+                                <div class="comp-badge">GDPR Compliant</div>
+                                <div class="comp-badge">HIPAA Ready</div>
+                                <div class="comp-badge">SOC 2 Type II</div>
+                                <div class="comp-badge">ISO 27001</div>
+                                <div class="comp-badge">FedRAMP</div>
+                            </div>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:10px;">Unity Catalog enforces row-level security, column masking, and attribute-based access control (ABAC) using native ANSI SQL — no additional tooling required.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: AI Democratization -->
+                    <div class="benefit-card glass-panel" id="bcard-5" onclick="toggleBenefitCard(5)">
+                        <div class="benefit-card-header">
+                            <div class="benefit-icon-wrap" style="background: rgba(255,215,0,0.12); color: #ffd700;">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12a10 10 0 0 1 10-10z"/><path d="M12 6v6l4 2"/></svg>
+                            </div>
+                            <div class="benefit-card-title">
+                                <h4>Accelerated AI & Democratized Insights</h4>
+                                <span>From raw data to production AI in days, not months</span>
+                            </div>
+                            <div class="benefit-expand-icon" id="bcard-icon-5">＋</div>
+                        </div>
+                        <div class="benefit-card-body" id="bcard-body-5">
+                            <p>Databricks manages the <strong>entire machine learning lifecycle</strong>, making it faster to deploy predictive models into production. Furthermore, cutting-edge Generative AI tools like <strong>AI/BI Genie</strong> empower executives and non-technical users to query complex datasets using natural language, enabling true self-service Business Intelligence and faster strategic decisions.</p>
+                            <div class="ai-democratization-flow">
+                                <div class="demo-flow-step">
+                                    <div class="flow-step-num">1</div>
+                                    <strong>Data Engineer</strong>
+                                    <span>Ingests & cleans data in Delta Lake</span>
+                                </div>
+                                <div class="flow-arrow">→</div>
+                                <div class="demo-flow-step">
+                                    <div class="flow-step-num">2</div>
+                                    <strong>Data Scientist</strong>
+                                    <span>Trains ML model via MLflow</span>
+                                </div>
+                                <div class="flow-arrow">→</div>
+                                <div class="demo-flow-step">
+                                    <div class="flow-step-num">3</div>
+                                    <strong>Executive / Analyst</strong>
+                                    <span>Queries in English via Genie AI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Buyer Readiness Self-Assessment -->
+                <div class="enterprise-quiz glass-panel">
+                    <h3>🎯 Enterprise Buyer Readiness Assessment</h3>
+                    <p class="instruction-text">Answer these 4 questions to see how well Databricks fits your organization's strategic needs:</p>
+                    <div class="quiz-questions">
+                        <div class="quiz-q" id="quiz-q1">
+                            <p><strong>Q1.</strong> Does your organization currently maintain both a Data Warehouse AND a separate Data Lake?</p>
+                            <div class="quiz-options">
+                                <button class="quiz-opt" onclick="answerQuiz(1, 'yes', this)">Yes — and it creates duplication and costs</button>
+                                <button class="quiz-opt" onclick="answerQuiz(1, 'no', this)">No — we only have one or neither</button>
+                            </div>
+                        </div>
+                        <div class="quiz-q" id="quiz-q2">
+                            <p><strong>Q2.</strong> Do non-technical business leaders currently rely on IT or analysts to run every data query?</p>
+                            <div class="quiz-options">
+                                <button class="quiz-opt" onclick="answerQuiz(2, 'yes', this)">Yes — it creates bottlenecks and delays</button>
+                                <button class="quiz-opt" onclick="answerQuiz(2, 'no', this)">No — we already have self-service tools</button>
+                            </div>
+                        </div>
+                        <div class="quiz-q" id="quiz-q3">
+                            <p><strong>Q3.</strong> Is your organization locked into a single cloud provider and concerned about flexibility?</p>
+                            <div class="quiz-options">
+                                <button class="quiz-opt" onclick="answerQuiz(3, 'yes', this)">Yes — vendor lock-in is a strategic risk</button>
+                                <button class="quiz-opt" onclick="answerQuiz(3, 'no', this)">No — we have a clear cloud strategy</button>
+                            </div>
+                        </div>
+                        <div class="quiz-q" id="quiz-q4">
+                            <p><strong>Q4.</strong> Does your organization want to deploy Machine Learning or Generative AI models at scale in the next 12 months?</p>
+                            <div class="quiz-options">
+                                <button class="quiz-opt" onclick="answerQuiz(4, 'yes', this)">Yes — AI is a strategic priority</button>
+                                <button class="quiz-opt" onclick="answerQuiz(4, 'no', this)">No — not on our near-term roadmap</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quiz-result" id="quiz-result" style="display:none;">
+                        <div class="quiz-score-display" id="quiz-score-text"></div>
+                        <div class="quiz-recommendation" id="quiz-recommendation"></div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Made with ❤️ to learn Databricks Lakehouse. Pricing values and DBUs are educational approximations for simulations.</p>
+        </footer>
+    </div>
+
+    <!-- JS -->
+    <script src="app.js"></script>
+</body>
+</html>
